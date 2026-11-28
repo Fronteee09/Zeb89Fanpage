@@ -181,8 +181,8 @@
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
   }
   .archive-card:hover {
     border-color: #5cc0ff;
@@ -190,7 +190,6 @@
     transform: translateY(-2px);
     box-shadow: 0 4px 15px rgba(80,170,255,0.3);
   }
-  .archive-card-top { display: flex; justify-content: space-between; align-items: center; }
   .archive-title { font-size: 1.1rem; color: #fff; font-weight: 600; margin: 0; }
   
   .card-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -420,7 +419,6 @@
   let currentActiveCardId = null;
 
   function initDynamicUI() {
-    // Genera griglie anni (creazione e modifica)
     const yearContainers = [document.getElementById('new-years-container'), document.getElementById('edit-years-container')];
     yearContainers.forEach((cont, index) => {
       cont.innerHTML = "";
@@ -433,7 +431,6 @@
       }
     });
 
-    // Genera griglie tag (creazione e modifica)
     const tagContainers = [document.getElementById('admin-tags-container'), document.getElementById('edit-tags-container')];
     tagContainers.forEach((cont, index) => {
       cont.innerHTML = "";
@@ -446,7 +443,6 @@
       });
     });
 
-    // Timeline orizzontale a nodi (2006 -> 2026)
     const timelineBar = document.getElementById('timeline-bar');
     timelineBar.innerHTML = "";
     for (let y = 2026; y >= 2006; y--) {
@@ -522,7 +518,7 @@
       await addDoc(collection(db, "archive"), {
         title,
         description: desc,
-        years: checkedYears, // Array di anni multipli
+        years: checkedYears,
         tags: checkedTags,
         mediaUrls: mediaList,
         imageUrl: mediaList[0] || null,
@@ -574,10 +570,9 @@
       alert("Modifiche salvate con successo!");
       document.getElementById('admin-edit-meta').style.display = 'none';
       
-      // Aggiorna visivamente il modale aperto
       const modalMeta = document.getElementById('modal-meta');
-      let yearsHtml = newYears.sort((a,b)=>b-a).y ? '' : newYears.map(y => `<span class="year-badge">${y}</span>`).join('');
-      let tagsHtml = newTags.map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('');
+      let yearsHtml = (newYears || []).sort((a,b)=>b-a).map(y => `<span class="year-badge">${y}</span>`).join('');
+      let tagsHtml = (newTags || []).map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('');
       modalMeta.innerHTML = yearsHtml + tagsHtml;
     } catch(e) {
       alert("Errore durante il salvataggio: " + e.message);
@@ -598,7 +593,6 @@
     snapshot.docs.forEach(docSnap => {
       const data = docSnap.data();
       const id = docSnap.id;
-      // Retrocompatibilità: se un vecchio post ha 'year' singolo, lo convertiamo in 'years' array
       if (!data.years && data.year) {
         data.years = [data.year];
       } else if (!data.years) {
@@ -635,18 +629,10 @@
       const el = document.createElement('div');
       el.className = 'archive-card';
       
-      let yearsHtml = (card.years || []).sort((a,b)=>b-a).map(y => `<span class="year-badge">${y}</span>`).join('');
-      let tagsHtml = (card.tags || []).map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('');
-
+      // NOTA: I tag sono stati rimossi dall'anteprima in lista per mantenere la grafica pulita
       el.innerHTML = `
-        <div class="archive-card-top">
-          <h3 class="archive-title">${escapeHtml(card.title)}</h3>
-          <span style="color: #5cc0ff; font-size: 0.9rem;">Visualizza →</span>
-        </div>
-        <div class="card-meta">
-          ${yearsHtml}
-          ${tagsHtml}
-        </div>
+        <h3 class="archive-title">${escapeHtml(card.title)}</h3>
+        <span style="color: #5cc0ff; font-size: 0.9rem;">Visualizza →</span>
       `;
       el.onclick = () => openModal(card);
       container.appendChild(el);
@@ -686,16 +672,15 @@
     document.getElementById('modal-title').textContent = card.title;
     document.getElementById('modal-desc').textContent = card.description;
     
+    // I tag e gli anni compaiono qui dentro quando si apre il post
     const modalMeta = document.getElementById('modal-meta');
     let yearsHtml = (card.years || []).sort((a,b)=>b-a).map(y => `<span class="year-badge">${y}</span>`).join('');
     let tagsHtml = (card.tags || []).map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('');
     modalMeta.innerHTML = yearsHtml + tagsHtml;
 
-    // Spunta gli anni corretti nella sezione modifica
     document.querySelectorAll('input[name="edit-year"]').forEach(cb => {
       cb.checked = (card.years || []).includes(parseInt(cb.value));
     });
-    // Spunta i tag corretti nella sezione modifica
     document.querySelectorAll('input[name="edit-tag"]').forEach(cb => {
       cb.checked = (card.tags || []).includes(cb.value);
     });
