@@ -68,9 +68,10 @@
   }
   .btn:active { filter: brightness(.9); }
   .btn-danger { background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 100%); border-color: #ffa8a8; }
+  .btn-secondary { background: rgba(20, 50, 95, 0.6); border-color: rgba(120, 185, 255, 0.4); font-size: 0.8rem; padding: 5px 12px; }
 
-  /* Barra di ricerca e Form Admin */
-  .search-input, .admin-input, .admin-textarea {
+  /* Input e Form */
+  .search-input, .admin-input, .admin-textarea, .admin-select {
     width: 100%;
     background: rgba(5,20,45,0.8);
     border: 1px solid rgba(120,185,255,0.3);
@@ -81,8 +82,63 @@
     margin-bottom: 14px;
     font-family: inherit;
   }
-  .search-input:focus, .admin-input:focus, .admin-textarea:focus { outline: none; border-color: #5cc0ff; }
-  .admin-textarea { resize: vertical; min-height: 90px; }
+  .search-input:focus, .admin-input:focus, .admin-textarea:focus, .admin-select:focus { outline: none; border-color: #5cc0ff; }
+  .admin-textarea { resize: vertical; min-height: 80px; }
+
+  /* Griglia Tag per Admin */
+  .tags-selector-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tag-checkbox-label {
+    background: rgba(5, 20, 45, 0.6);
+    border: 1px solid rgba(120, 185, 255, 0.3);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+    transition: all 0.2s;
+  }
+  .tag-checkbox-label input { accent-color: #5cc0ff; cursor: pointer; }
+  .tag-checkbox-label:hover { border-color: #5cc0ff; background: rgba(30, 70, 120, 0.5); }
+
+  /* Timeline Anni (Sotto la barra di ricerca) */
+  .timeline-container {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 10px 0;
+    scrollbar-width: thin;
+    scrollbar-color: #5cc0ff rgba(5,20,45,0.5);
+  }
+  .timeline-container::-webkit-scrollbar { height: 6px; }
+  .timeline-container::-webkit-scrollbar-thumb { background: #5cc0ff; border-radius: 99px; }
+  
+  .timeline-pill {
+    background: rgba(5, 20, 45, 0.7);
+    border: 1px solid rgba(120, 185, 255, 0.3);
+    color: #a5d2ff;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .timeline-pill:hover { border-color: #5cc0ff; background: rgba(30, 70, 120, 0.6); color: #fff; }
+  .timeline-pill.active {
+    background: linear-gradient(180deg, #5cc0ff 0%, #1f7fd8 100%);
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(80,170,255,0.7);
+  }
 
   /* Schede Archivio */
   .archive-card {
@@ -94,8 +150,8 @@
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 8px;
   }
   .archive-card:hover {
     border-color: #5cc0ff;
@@ -103,7 +159,27 @@
     transform: translateY(-2px);
     box-shadow: 0 4px 15px rgba(80,170,255,0.3);
   }
+  .archive-card-top { display: flex; justify-content: space-between; align-items: center; }
   .archive-title { font-size: 1.1rem; color: #fff; font-weight: 600; margin: 0; }
+  
+  .card-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .year-badge {
+    background: rgba(80, 170, 255, 0.2);
+    border: 1px solid rgba(120, 185, 255, 0.5);
+    color: #9fe2ff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .tag-badge {
+    background: rgba(20, 40, 70, 0.8);
+    border: 1px solid rgba(120, 185, 255, 0.2);
+    color: #bcd9f7;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
 
   /* Modale / Pop-up */
   .modal-overlay {
@@ -166,7 +242,7 @@
   }
   .video-embed-wrapper {
     position: relative;
-    padding-bottom: 56.25%; /* Proporzione 16:9 */
+    padding-bottom: 56.25%;
     height: 0;
     overflow: hidden;
     border-radius: 10px;
@@ -195,10 +271,20 @@
     <a class="btn" href="index.html">← Torna alla Home</a>
   </header>
 
-  <!-- Sezione Filtro / Ricerca -->
-  <section class="glass" style="padding-bottom: 10px;">
-    <p style="font-size: 0.9rem; margin-bottom: 8px;">Digita qui sotto per filtrare istantaneamente tra tutti gli elementi:</p>
-    <input type="text" id="search-box" class="search-input" placeholder="Cerca voce (es. Bibbiena, AceMedia, Orazio, Ultimate Arena...)" oninput="filterArchive()">
+  <!-- Sezione Ricerca e Timeline Anni -->
+  <section class="glass" style="padding-bottom: 14px;">
+    <p style="font-size: 0.9rem; margin-bottom: 8px;">Cerca per titolo o parola chiave:</p>
+    <input type="text" id="search-box" class="search-input" placeholder="Cerca voce (es. Bibbiena, AceMedia, Orazio...)" oninput="applyFilters()">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; margin-bottom: 6px;">
+      <span style="font-size: 0.85rem; color: #9fe2ff; font-weight: 600;">Filtra per anno (Timeline):</span>
+      <button class="btn btn-secondary" onclick="resetYearFilter()" id="reset-year-btn" style="display:none;">Mostra Tutti gli Anni</button>
+    </div>
+    
+    <!-- Timeline Orizzontale Dinamica (2006-2026) -->
+    <div id="timeline-bar" class="timeline-container">
+      <!-- Generata via JS -->
+    </div>
   </section>
 
   <!-- Pannello Creazione Admin (Visibile solo al tuo UID) -->
@@ -206,8 +292,19 @@
     <h2>Aggiungi Voce in Archivio (Admin)</h2>
     <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px;">
       <input type="text" id="new-title" class="admin-input" placeholder="Titolo voce (es. Bibbiena (Luogo Storico))">
+      
+      <label style="font-size: 0.85rem; color: #9fe2ff;">Anno di riferimento obbligatorio:</label>
+      <select id="new-year" class="admin-select">
+        <!-- Generato via JS da 2026 a 2006 -->
+      </select>
+
+      <label style="font-size: 0.85rem; color: #9fe2ff;">Seleziona i Tag:</label>
+      <div class="tags-selector-container" id="admin-tags-container">
+        <!-- Generato via JS -->
+      </div>
+
       <textarea id="new-desc" class="admin-textarea" placeholder="Descrizione dettagliata della voce..."></textarea>
-      <textarea id="new-media" class="admin-textarea" style="min-height: 75px;" placeholder="Link immagini o video (YouTube, MP4, Imgur, Reddit...).&#10;Puoi inserirne più di uno andando a capo!"></textarea>
+      <textarea id="new-media" class="admin-textarea" style="min-height: 70px;" placeholder="Link immagini o video (YouTube, MP4, Imgur, Reddit...).&#10;Puoi inserirne più di uno andando a capo!"></textarea>
       <button class="btn" style="align-self: flex-end;" onclick="publishCard()">Crea Scheda</button>
     </div>
   </section>
@@ -226,9 +323,20 @@
   <div class="modal-content" onclick="event.stopPropagation()">
     <button class="modal-close" onclick="closeModalDirect()">×</button>
     <h2 id="modal-title" style="margin-top: 0; color: #fff; padding-right: 24px;">Titolo</h2>
+    
+    <!-- Modifica Anno e Tag da parte dell'Admin -->
+    <div id="admin-edit-meta" style="display: none; background: rgba(5,20,45,0.6); padding: 12px; border-radius: 10px; margin-bottom: 12px; border: 1px solid rgba(120,185,255,0.3);">
+      <p style="margin: 0 0 6px 0; font-size: 0.85rem; color: #5cc0ff; font-weight: 600;">Modifica Anno e Tag (Admin):</p>
+      <select id="edit-year" class="admin-select" style="margin-bottom: 8px;"></select>
+      <div class="tags-selector-container" id="edit-tags-container" style="margin-bottom: 8px;"></div>
+      <button class="btn" style="padding: 4px 12px; font-size: 0.8rem;" onclick="saveCardEdits()">Salva Modifiche</button>
+    </div>
+
+    <div id="modal-meta" class="card-meta" style="margin-bottom: 10px;"></div>
     <p id="modal-desc" style="color: #bcd9f7; white-space: pre-wrap; font-size: 0.95rem;"></p>
     <div id="modal-media-container" class="media-gallery"></div>
-    <div id="modal-admin-actions" style="margin-top: 15px; text-align: right; display: none;">
+    <div id="modal-admin-actions" style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; display: none;">
+      <button class="btn btn-secondary" onclick="toggleAdminEditMode()">Modifica Scheda</button>
       <button class="btn btn-danger" id="modal-delete-btn" onclick="">Elimina Scheda</button>
     </div>
   </div>
@@ -243,6 +351,7 @@
     collection, 
     addDoc, 
     deleteDoc,
+    updateDoc,
     doc, 
     query, 
     orderBy, 
@@ -265,7 +374,61 @@
   const db = getFirestore(app);
 
   const ADMIN_UID = "ZP8lYMOoSFUuPVb55I0rXwiqo8a2";
+  const AVAILABLE_TAGS = [
+    "Videogioco",
+    "Indie",
+    "Ace Gamer",
+    "The butcherZ",
+    "Meme",
+    "Frasi",
+    "Media della community"
+  ];
+
   let allCardsData = [];
+  let selectedYearFilter = null;
+  let currentActiveCardId = null;
+
+  // Inizializzazione interfacce dinamiche (Anni 2026 -> 2006 e Tag)
+  function initDynamicUI() {
+    // Anni per select (creazione e modifica)
+    const yearSelects = [document.getElementById('new-year'), document.getElementById('edit-year')];
+    yearSelects.forEach(sel => {
+      sel.innerHTML = "";
+      for (let y = 2026; y >= 2006; y--) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        sel.appendChild(opt);
+      }
+    });
+
+    // Tag checkbox (creazione e modifica)
+    const tagContainers = [document.getElementById('admin-tags-container'), document.getElementById('edit-tags-container')];
+    tagContainers.forEach((cont, index) => {
+      cont.innerHTML = "";
+      const prefix = index === 0 ? 'new-tag' : 'edit-tag';
+      AVAILABLE_TAGS.forEach(tag => {
+        const label = document.createElement('label');
+        label.className = 'tag-checkbox-label';
+        label.innerHTML = `<input type="checkbox" name="${prefix}" value="${tag}"> ${tag}`;
+        cont.appendChild(label);
+      });
+    });
+
+    // Timeline orizzontale (2006 -> 2026)
+    const timelineBar = document.getElementById('timeline-bar');
+    timelineBar.innerHTML = "";
+    for (let y = 2026; y >= 2006; y--) {
+      const pill = document.createElement('button');
+      pill.className = 'timeline-pill';
+      pill.textContent = y;
+      pill.id = `timeline-${y}`;
+      pill.onclick = () => selectYearFilter(y);
+      timelineBar.appendChild(pill);
+    }
+  }
+
+  initDynamicUI();
 
   onAuthStateChanged(auth, (user) => {
     const adminSec = document.getElementById('admin-archive-section');
@@ -276,17 +439,43 @@
     }
   });
 
+  window.selectYearFilter = function(year) {
+    if (selectedYearFilter === year) {
+      resetYearFilter();
+      return;
+    }
+    selectedYearFilter = year;
+    
+    // Aggiorna classi bottoni timeline
+    document.querySelectorAll('.timeline-pill').forEach(p => p.classList.remove('active'));
+    const activeBtn = document.getElementById(`timeline-${year}`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    document.getElementById('reset-year-btn').style.display = 'inline-block';
+    applyFilters();
+  };
+
+  window.resetYearFilter = function() {
+    selectedYearFilter = null;
+    document.querySelectorAll('.timeline-pill').forEach(p => p.classList.remove('active'));
+    document.getElementById('reset-year-btn').style.display = 'none';
+    applyFilters();
+  };
+
   window.publishCard = async function() {
     const title = document.getElementById('new-title').value.trim();
     const desc = document.getElementById('new-desc').value.trim();
+    const year = parseInt(document.getElementById('new-year').value);
     const rawMedia = document.getElementById('new-media').value.trim();
+    
+    const checkedTags = Array.from(document.querySelectorAll('input[name="new-tag"]:checked'))
+                           .map(cb => cb.value);
 
     if (!title || !desc) {
       alert("Titolo e descrizione sono obbligatori!");
       return;
     }
 
-    // Divide i link inseriti andando a capo o separati da virgola
     const mediaList = rawMedia
       ? rawMedia.split(/[\n,]+/).map(u => u.trim()).filter(u => u.length > 0)
       : [];
@@ -295,13 +484,17 @@
       await addDoc(collection(db, "archive"), {
         title,
         description: desc,
+        year: year,
+        tags: checkedTags,
         mediaUrls: mediaList,
-        imageUrl: mediaList[0] || null, // Mantiene compatibilità con vecchie versioni
+        imageUrl: mediaList[0] || null,
         createdAt: serverTimestamp()
       });
+
       document.getElementById('new-title').value = "";
       document.getElementById('new-desc').value = "";
       document.getElementById('new-media').value = "";
+      document.querySelectorAll('input[name="new-tag"]').forEach(cb => cb.checked = false);
     } catch (e) {
       alert("Errore durante la creazione della scheda.");
     }
@@ -315,6 +508,30 @@
       } catch (e) {
         alert("Errore durante l'eliminazione.");
       }
+    }
+  };
+
+  window.toggleAdminEditMode = function() {
+    const editBox = document.getElementById('admin-edit-meta');
+    editBox.style.display = editBox.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.saveCardEdits = async function() {
+    if (!currentActiveCardId) return;
+    const newYear = parseInt(document.getElementById('edit-year').value);
+    const newTags = Array.from(document.querySelectorAll('input[name="edit-tag"]:checked'))
+                         .map(cb => cb.value);
+
+    try {
+      const cardRef = doc(db, "archive", currentActiveCardId);
+      await updateDoc(cardRef, {
+        year: newYear,
+        tags: newTags
+      });
+      alert("Modifiche salvate con successo!");
+      document.getElementById('admin-edit-meta').style.display = 'none';
+    } catch(e) {
+      alert("Errore durante il salvataggio.");
     }
   };
 
@@ -336,44 +553,59 @@
       allCardsData.push({ id, ...data });
     });
 
-    renderCards(allCardsData);
+    applyFilters();
   });
+
+  window.applyFilters = function() {
+    const queryStr = document.getElementById('search-box').value.toLowerCase();
+    
+    const filtered = allCardsData.filter(card => {
+      const matchTitle = card.title.toLowerCase().includes(queryStr);
+      const matchYear = selectedYearFilter ? (card.year === selectedYearFilter) : true;
+      return matchTitle && matchYear;
+    });
+
+    renderCards(filtered);
+  };
 
   function renderCards(cards) {
     const container = document.getElementById('archive-container');
     container.innerHTML = "";
 
     if (cards.length === 0) {
-      container.innerHTML = `<div class="glass" style="text-align: center;">Nessun risultato trovato.</div>`;
+      container.innerHTML = `<div class="glass" style="text-align: center;">Nessun risultato trovato per i filtri selezionati.</div>`;
       return;
     }
 
     cards.forEach(card => {
       const el = document.createElement('div');
       el.className = 'archive-card';
+      
+      let tagsHtml = (card.tags || []).map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('');
+      let yearHtml = card.year ? `<span class="year-badge">${card.year}</span>` : '';
+
       el.innerHTML = `
-        <h3 class="archive-title">${escapeHtml(card.title)}</h3>
-        <span style="color: #5cc0ff; font-size: 0.9rem;">Visualizza →</span>
+        <div class="archive-card-top">
+          <h3 class="archive-title">${escapeHtml(card.title)}</h3>
+          <span style="color: #5cc0ff; font-size: 0.9rem;">Visualizza →</span>
+        </div>
+        <div class="card-meta">
+          ${yearHtml}
+          ${tagsHtml}
+        </div>
       `;
       el.onclick = () => openModal(card);
       container.appendChild(el);
     });
   }
 
-  window.filterArchive = function() {
-    const queryStr = document.getElementById('search-box').value.toLowerCase();
-    const filtered = allCardsData.filter(card => card.title.toLowerCase().includes(queryStr));
-    renderCards(filtered);
-  };
-
-  // Estrae l'ID video da qualsiasi formato di link YouTube
+  // Estrae l'ID video da YouTube
   function getYouTubeId(url) {
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
     const match = url.match(regExp);
     return match ? match[1] : null;
   }
 
-  // Genera l'elemento HTML corretto (YouTube, Video MP4/WebM o Immagine)
   function buildMediaElement(url) {
     const ytId = getYouTubeId(url);
     if (ytId) {
@@ -397,19 +629,30 @@
   }
 
   window.openModal = function(card) {
+    currentActiveCardId = card.id;
     document.getElementById('modal-title').textContent = card.title;
     document.getElementById('modal-desc').textContent = card.description;
     
+    // Meta nel modale
+    const modalMeta = document.getElementById('modal-meta');
+    let tagsHtml = (card.tags || []).map(t => `<span class="tag-badge">${escapeHtml(t)}</span>`).join('');
+    let yearHtml = card.year ? `<span class="year-badge">Anno: ${card.year}</span>` : '';
+    modalMeta.innerHTML = yearHtml + tagsHtml;
+
+    // Popola campi di modifica admin nel modale
+    document.getElementById('edit-year').value = card.year || 2026;
+    document.querySelectorAll('input[name="edit-tag"]').forEach(cb => {
+      cb.checked = (card.tags || []).includes(cb.value);
+    });
+    document.getElementById('admin-edit-meta').style.display = 'none';
+
     const mediaContainer = document.getElementById('modal-media-container');
-    
-    // Recupera l'array dei media (o il singolo vecchio imageUrl se presente)
     let urls = [];
     if (Array.isArray(card.mediaUrls) && card.mediaUrls.length > 0) {
       urls = card.mediaUrls;
     } else if (card.imageUrl) {
       urls = [card.imageUrl];
     }
-
     mediaContainer.innerHTML = urls.map(url => buildMediaElement(url)).join("");
 
     const user = auth.currentUser;
@@ -417,7 +660,7 @@
     const deleteBtn = document.getElementById('modal-delete-btn');
 
     if (user && user.uid === ADMIN_UID) {
-      adminActions.style.display = 'block';
+      adminActions.style.display = 'flex';
       deleteBtn.setAttribute('onclick', `deleteCard('${card.id}')`);
     } else {
       adminActions.style.display = 'none';
@@ -427,9 +670,9 @@
   };
 
   window.closeModalDirect = function() {
-    // Svuota i media alla chiusura così eventuali video YouTube/MP4 si fermano subito
     document.getElementById('modal-media-container').innerHTML = "";
     document.getElementById('archive-modal').style.display = 'none';
+    currentActiveCardId = null;
   };
 
   window.closeModal = function(e) {
