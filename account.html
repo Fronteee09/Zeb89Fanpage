@@ -65,6 +65,7 @@
     background: linear-gradient(180deg, #5cc0ff 0%, #1f7fd8 50%, #0d56ad 51%, #2a96e8 100%);
     box-shadow: 0 0 12px rgba(80,170,255,.6), inset 0 1px 0 rgba(255,255,255,.7);
     cursor: pointer;
+    transition: all 0.2s;
   }
   .btn:active { filter: brightness(.9); }
 
@@ -79,10 +80,10 @@
     width: 100%;
     background: rgba(5,20,45,0.8);
     border: 1px solid rgba(120,185,255,0.3);
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 12px 16px;
     color: #fff;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
   }
   .auth-input:focus { outline: none; border-color: #5cc0ff; }
   .auth-actions { display: flex; gap: 10px; justify-content: center; }
@@ -116,8 +117,16 @@
   .profile-status {
     font-size: 0.9rem;
     color: #5cc0ff;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
     font-weight: 600;
+  }
+
+  .coins-display {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffd700;
+    margin-bottom: 16px;
+    text-shadow: 0 0 8px rgba(255,215,0,0.5);
   }
 
   .avatar-selector {
@@ -142,8 +151,42 @@
     box-shadow: 0 0 10px rgba(80,170,255,0.8);
   }
 
+  /* Sezione Cassa Giornaliera */
+  .daily-box-section {
+    background: rgba(10, 30, 60, 0.6);
+    border: 1px solid rgba(140,200,255,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+  .box-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 0 10px rgba(80,170,255,0.5));
+  }
+  .box-img:hover { transform: scale(1.08); }
+  .box-img.disabled { filter: grayscale(1); opacity: 0.5; cursor: not-allowed; }
+
+  /* Sezione Cambio Password */
+  .password-section {
+    text-align: left;
+    background: rgba(10, 30, 60, 0.5);
+    border: 1px solid rgba(140,200,255,0.3);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .password-section h3 { margin-top: 0; font-size: 1.1rem; color: #fff; text-align: center; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 0.85rem; color: #8fb4dc; margin-bottom: 4px; }
+
   footer { text-align: center; color: #8fb4dc; font-size: .9rem; padding: 10px 0 40px; }
-  .error-msg { color: #ff6b6b; font-size: 0.85rem; text-align: center; display: none; }
+  .error-msg { color: #ff6b6b; font-size: 0.85rem; text-align: center; margin-top: 8px; display: none; }
+  .success-msg { color: #51cf66; font-size: 0.85rem; text-align: center; margin-top: 8px; display: none; }
 </style>
 </head>
 <body>
@@ -178,13 +221,44 @@
     <img id="profile-avatar-img" class="profile-avatar" src="fotopr1.png" alt="Avatar Utente">
     <h2 class="profile-name" id="user-display-name">Caricamento...</h2>
     <div id="user-role-badge" class="profile-status">● Utente Attivo</div>
+    <div class="coins-display">🪙 Monete: <span id="user-coins-count">0</span></div>
+
+    <!-- Cassa Giornaliera -->
+    <div class="daily-box-section">
+      <p style="margin: 0 0 10px 0; font-size: 0.9rem; font-weight: 600; color: #fff;">🎁 Cassa Giornaliera (Apribile ogni 24h)</p>
+      <img id="daily-box-img" src="boxmonete.png" class="box-img" onclick="window.openDailyBox()" alt="Cassa Monete" title="Clicca per aprire!">
+      <p id="box-timer-text" style="margin: 8px 0 0 0; font-size: 0.8rem; color: #8fb4dc;"></p>
+    </div>
 
     <p style="font-size: 0.85rem; color: #8fb4dc; margin-bottom: 8px;">Scegli la tua foto profilo:</p>
-    <div class="avatar-selector" id="avatar-options-container">
-      <!-- Generato dinamicamente via JS -->
+    <div class="avatar-selector" id="avatar-options-container"></div>
+
+    <!-- Sezione Resetta Password -->
+    <div class="password-section">
+      <h3>Resetta Password</h3>
+      <div class="form-group">
+        <label>Password attuale</label>
+        <input type="password" id="current-password" class="auth-input" placeholder="Inserisci password attuale">
+      </div>
+      <div class="form-group">
+        <label>Nuova password</label>
+        <input type="password" id="new-password" class="auth-input" placeholder="Inserisci nuova password">
+      </div>
+      <div class="form-group">
+        <label>Conferma nuova password</label>
+        <input type="password" id="confirm-new-password" class="auth-input" placeholder="Conferma nuova password">
+      </div>
+      <div id="pwd-error" class="error-msg"></div>
+      <div id="pwd-success" class="success-msg"></div>
+      <div style="text-align: center; margin-top: 12px;">
+        <button class="btn" style="padding: 8px 16px; font-size: 0.85rem;" onclick="window.changePassword()">Aggiorna Password</button>
+        <div style="margin-top: 10px;">
+          <a href="aiuto.html" style="font-size: 0.85rem; color: #5cc0ff; text-decoration: underline;">Password dimenticata?</a>
+        </div>
+      </div>
     </div>
     
-    <div style="margin-top: 15px;">
+    <div style="margin-top: 24px;">
       <button class="btn" style="background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 100%);" onclick="window.logoutUser()">Disconnettiti</button>
     </div>
   </div>
@@ -202,8 +276,20 @@
     signInWithEmailAndPassword, 
     signOut, 
     onAuthStateChanged,
-    updateProfile 
+    updateProfile,
+    EmailAuthProvider,
+    reauthenticateWithCredential,
+    updatePassword 
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { 
+    getFirestore, 
+    doc, 
+    getDoc, 
+    setDoc, 
+    updatedoc, 
+    increment,
+    serverTimestamp 
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAHtswW-j0O0tWHHOyJP6QROFvsN_SKHqs",
@@ -217,6 +303,7 @@
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
 
   const ADMIN_UID = "ZP8lYMOoSFUuPVb55I0rXwiqo8a2";
 
@@ -240,6 +327,11 @@
       await updateProfile(userCred.user, { 
         displayName: nick,
         photoURL: "fotopr1.png" 
+      });
+      // Inizializza documento utente su Firestore con 0 monete
+      await setDoc(doc(db, "users", userCred.user.uid), {
+        coins: 0,
+        lastBoxOpen: null
       });
       document.getElementById('auth-error').style.display = 'none';
     } catch (err) {
@@ -288,13 +380,153 @@
     }
   };
 
+  // Logica Cassa Giornaliera
+  let userDataCache = { coins: 0, lastBoxOpen: null };
+
+  async function loadUserData(uid) {
+    const userRef = doc(db, "users", uid);
+    const snap = await getDoc(userRef);
+    if (snap.exists()) {
+      userDataCache = snap.data();
+    } else {
+      userDataCache = { coins: 0, lastBoxOpen: null };
+      await setDoc(userRef, userDataCache);
+    }
+    updateUIUserData();
+  }
+
+  function updateUIUserData() {
+    document.getElementById('user-coins-count').textContent = userDataCache.coins || 0;
+    
+    const now = new Date().getTime();
+    const lastOpen = userDataCache.lastBoxOpen ? userDataCache.lastBoxOpen.toMillis() : 0;
+    const cooldown = 24 * 60 * 60 * 1000; // 24 ore
+    const diff = now - lastOpen;
+
+    const boxImg = document.getElementById('daily-box-img');
+    const timerText = document.getElementById('box-timer-text');
+
+    if (diff < cooldown) {
+      boxImg.classList.add('disabled');
+      const timeLeft = cooldown - diff;
+      const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+      const mins = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+      timerText.textContent = `Prossima cassa tra: ${hours}h ${mins}m`;
+    } else {
+      boxImg.classList.remove('disabled');
+      timerText.textContent = "🎁 Cassa pronta da aprire!";
+    }
+  }
+
+  window.openDailyBox = async function() {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const now = new Date().getTime();
+    const lastOpen = userDataCache.lastBoxOpen ? userDataCache.lastBoxOpen.toMillis() : 0;
+    const cooldown = 24 * 60 * 60 * 1000;
+
+    if ((now - lastOpen) < cooldown) {
+      alert("La cassa è ancora in cooldown! Torna tra 24 ore.");
+      return;
+    }
+
+    // Estrazione rarità con percentuali
+    // Comune (20): 55%, Non Comune (50): 25%, Raro (70): 15%, Leggendario (100): 5%
+    const rand = Math.random() * 100;
+    let reward = 20;
+    let rarityName = "Comune";
+
+    if (rand < 5) {
+      reward = 100;
+      rarityName = "LEGGENDARIO (Rarissimo)! 🌟";
+    } else if (rand < 20) {
+      reward = 70;
+      rarityName = "Raro! 💎";
+    } else if (rand < 45) {
+      reward = 50;
+      rarityName = "Non Comune! ✨";
+    } else {
+      reward = 20;
+      rarityName = "Comune";
+    }
+
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const newCoins = (userDataCache.coins || 0) + reward;
+      const serverNow = serverTimestamp();
+
+      await setDoc(userRef, {
+        coins: newCoins,
+        lastBoxOpen: serverNow
+      }, { merge: true });
+
+      userDataCache.coins = newCoins;
+      userDataCache.lastBoxOpen = { toMillis: () => new Date().getTime() };
+
+      updateUIUserData();
+      alert(`🎉 Hai aperto la cassa e trovato un oggetto ${rarityName}\nHai guadagnato +${reward} monete!`);
+    } catch (e) {
+      alert("Errore nell'apertura della cassa.");
+    }
+  };
+
+  // Cambio Password
+  window.changePassword = async function() {
+    const currentPwd = document.getElementById('current-password').value;
+    const newPwd = document.getElementById('new-password').value;
+    const confirmPwd = document.getElementById('confirm-new-password').value;
+    
+    const errDiv = document.getElementById('pwd-error');
+    const succDiv = document.getElementById('pwd-success');
+    errDiv.style.display = 'none';
+    succDiv.style.display = 'none';
+
+    if (!currentPwd || !newPwd || !confirmPwd) {
+      errDiv.textContent = "Compila tutti i campi della password.";
+      errDiv.style.display = 'block';
+      return;
+    }
+
+    if (newPwd !== confirmPwd) {
+      errDiv.textContent = "Le nuove password non coincidono.";
+      errDiv.style.display = 'block';
+      return;
+    }
+
+    if (newPwd.length < 6) {
+      errDiv.textContent = "La nuova password deve essere di almeno 6 caratteri.";
+      errDiv.style.display = 'block';
+      return;
+    }
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    try {
+      const credential = EmailAuthProvider.credential(user.email, currentPwd);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, newPwd);
+
+      document.getElementById('current-password').value = "";
+      document.getElementById('new-password').value = "";
+      document.getElementById('confirm-new-password').value = "";
+
+      succDiv.textContent = "Password aggiornata con successo!";
+      succDiv.style.display = 'block';
+    } catch (error) {
+      errDiv.textContent = "Password attuale errata o errore di sistema.";
+      errDiv.style.display = 'block';
+    }
+  };
+
   function showError(msg) {
     const errDiv = document.getElementById('auth-error');
     errDiv.textContent = msg;
     errDiv.style.display = 'block';
   }
 
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     const authSec = document.getElementById('auth-section');
     const profSec = document.getElementById('profile-section');
     const nameSpan = document.getElementById('user-display-name');
@@ -314,6 +546,8 @@
         roleBadge.textContent = "● Utente Attivo";
         roleBadge.style.color = "#5cc0ff";
       }
+
+      await loadUserData(user.uid);
 
       const currentAvatar = user.photoURL || "fotopr1.png";
       avatarImg.src = currentAvatar;
