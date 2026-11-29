@@ -151,7 +151,7 @@
     box-shadow: 0 0 10px rgba(80,170,255,0.8);
   }
 
-  /* Sezione Cassa Giornaliera */
+  /* Cassa Giornaliera */
   .daily-box-section {
     background: rgba(10, 30, 60, 0.6);
     border: 1px solid rgba(140,200,255,0.3);
@@ -171,7 +171,7 @@
   .box-img:hover { transform: scale(1.08); }
   .box-img.disabled { filter: grayscale(1); opacity: 0.5; cursor: not-allowed; }
 
-  /* Sezione Cambio Password */
+  /* Cambio Password */
   .password-section {
     text-align: left;
     background: rgba(10, 30, 60, 0.5);
@@ -210,8 +210,8 @@
       <input type="password" id="auth-password" class="auth-input" placeholder="Password">
       <div id="auth-error" class="error-msg"></div>
       <div class="auth-actions">
-        <button class="btn" onclick="window.loginUser()">Accedi</button>
-        <button class="btn" style="background: transparent;" onclick="window.registerUser()">Registrati</button>
+        <button class="btn" id="login-btn">Accedi</button>
+        <button class="btn" id="register-btn" style="background: transparent;">Registrati</button>
       </div>
     </div>
   </section>
@@ -226,7 +226,7 @@
     <!-- Cassa Giornaliera -->
     <div class="daily-box-section">
       <p style="margin: 0 0 10px 0; font-size: 0.9rem; font-weight: 600; color: #fff;">🎁 Cassa Giornaliera (Apribile ogni 24h)</p>
-      <img id="daily-box-img" src="boxmonete.png" class="box-img" onclick="window.openDailyBox()" alt="Cassa Monete" title="Clicca per aprire!">
+      <img id="daily-box-img" src="boxmonete.png" class="box-img" alt="Cassa Monete" title="Clicca per aprire!">
       <p id="box-timer-text" style="margin: 8px 0 0 0; font-size: 0.8rem; color: #8fb4dc;"></p>
     </div>
 
@@ -251,7 +251,7 @@
       <div id="pwd-error" class="error-msg"></div>
       <div id="pwd-success" class="success-msg"></div>
       <div style="text-align: center; margin-top: 12px;">
-        <button class="btn" style="padding: 8px 16px; font-size: 0.85rem;" onclick="window.changePassword()">Aggiorna Password</button>
+        <button class="btn" id="update-pwd-btn" style="padding: 8px 16px; font-size: 0.85rem;">Aggiorna Password</button>
         <div style="margin-top: 10px;">
           <a href="aiuto.html" style="font-size: 0.85rem; color: #5cc0ff; text-decoration: underline;">Password dimenticata?</a>
         </div>
@@ -259,7 +259,7 @@
     </div>
     
     <div style="margin-top: 24px;">
-      <button class="btn" style="background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 100%);" onclick="window.logoutUser()">Disconnettiti</button>
+      <button class="btn" id="logout-btn" style="background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 100%);">Disconnettiti</button>
     </div>
   </div>
 
@@ -286,8 +286,6 @@
     doc, 
     getDoc, 
     setDoc, 
-    updatedoc, 
-    increment,
     serverTimestamp 
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -312,7 +310,7 @@
     return `${cleanNick}@zeb89fanpage.local`;
   }
 
-  window.registerUser = async function() {
+  async function registerUser() {
     const nick = document.getElementById('auth-nickname').value.trim();
     const pass = document.getElementById('auth-password').value;
 
@@ -328,7 +326,6 @@
         displayName: nick,
         photoURL: "fotopr1.png" 
       });
-      // Inizializza documento utente su Firestore con 0 monete
       await setDoc(doc(db, "users", userCred.user.uid), {
         coins: 0,
         lastBoxOpen: null
@@ -337,9 +334,9 @@
     } catch (err) {
       showError("Errore: Nickname già in uso o password troppo breve (min. 6 caratteri).");
     }
-  };
+  }
 
-  window.loginUser = async function() {
+  async function loginUser() {
     const nick = document.getElementById('auth-nickname').value.trim();
     const pass = document.getElementById('auth-password').value;
 
@@ -355,11 +352,11 @@
     } catch (err) {
       showError("Nickname o password errati.");
     }
-  };
+  }
 
-  window.logoutUser = function() {
+  function logoutUser() {
     signOut(auth);
-  };
+  }
 
   window.changeAvatar = async function(avatarPath) {
     const user = auth.currentUser;
@@ -380,7 +377,6 @@
     }
   };
 
-  // Logica Cassa Giornaliera
   let userDataCache = { coins: 0, lastBoxOpen: null };
 
   async function loadUserData(uid) {
@@ -400,7 +396,7 @@
     
     const now = new Date().getTime();
     const lastOpen = userDataCache.lastBoxOpen ? userDataCache.lastBoxOpen.toMillis() : 0;
-    const cooldown = 24 * 60 * 60 * 1000; // 24 ore
+    const cooldown = 24 * 60 * 60 * 1000;
     const diff = now - lastOpen;
 
     const boxImg = document.getElementById('daily-box-img');
@@ -418,7 +414,7 @@
     }
   }
 
-  window.openDailyBox = async function() {
+  async function openDailyBox() {
     const user = auth.currentUser;
     if (!user) return;
 
@@ -431,8 +427,6 @@
       return;
     }
 
-    // Estrazione rarità con percentuali
-    // Comune (20): 55%, Non Comune (50): 25%, Raro (70): 15%, Leggendario (100): 5%
     const rand = Math.random() * 100;
     let reward = 20;
     let rarityName = "Comune";
@@ -469,10 +463,9 @@
     } catch (e) {
       alert("Errore nell'apertura della cassa.");
     }
-  };
+  }
 
-  // Cambio Password
-  window.changePassword = async function() {
+  async function changePassword() {
     const currentPwd = document.getElementById('current-password').value;
     const newPwd = document.getElementById('new-password').value;
     const confirmPwd = document.getElementById('confirm-new-password').value;
@@ -518,13 +511,20 @@
       errDiv.textContent = "Password attuale errata o errore di sistema.";
       errDiv.style.display = 'block';
     }
-  };
+  }
 
   function showError(msg) {
     const errDiv = document.getElementById('auth-error');
     errDiv.textContent = msg;
     errDiv.style.display = 'block';
   }
+
+  // Associazione sicura dei listener ai pulsanti
+  document.getElementById('login-btn').addEventListener('click', loginUser);
+  document.getElementById('register-btn').addEventListener('click', registerUser);
+  document.getElementById('logout-btn').addEventListener('click', logoutUser);
+  document.getElementById('daily-box-img').addEventListener('click', openDailyBox);
+  document.getElementById('update-pwd-btn').addEventListener('click', changePassword);
 
   onAuthStateChanged(auth, async (user) => {
     const authSec = document.getElementById('auth-section');
