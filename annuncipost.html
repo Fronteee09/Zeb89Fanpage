@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Annunci e Post - Zeb89 Fanpage</title>
+<title>Annunci & Post - Zeb89 Fanpage</title>
 <link rel="icon" href="logo.png">
 <link rel="manifest" href="manifest.json">
 <style>
@@ -76,14 +76,15 @@
     width: 100%;
     background: rgba(5,20,45,0.8);
     border: 1px solid rgba(120,185,255,0.3);
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 12px 16px;
     color: #fff;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+    font-family: inherit;
   }
   .admin-input:focus, .admin-textarea:focus { outline: none; border-color: #5cc0ff; }
-  .admin-textarea { resize: vertical; min-height: 80px; }
+  .admin-textarea { resize: vertical; min-height: 90px; }
 
   .post-card {
     background: rgba(5,20,45,.65);
@@ -98,17 +99,39 @@
   .post-title { margin: 0 0 8px; font-size: 1.15rem; color: #fff; }
   .post-content { margin: 0 0 12px; color: #bcd9f7; font-size: 0.9rem; line-height: 1.4; white-space: pre-wrap; }
 
+  /* Contenitori Media */
   .post-media {
     margin-bottom: 12px;
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
     border: 1px solid rgba(120,185,255,0.3);
+    background: rgba(0,0,0,0.35);
   }
-  .post-media img {
+  .post-image {
     width: 100%;
-    max-height: 350px;
-    object-fit: cover;
+    max-height: 400px;
+    object-fit: contain;
     display: block;
+  }
+  .post-video {
+    width: 100%;
+    max-height: 400px;
+    display: block;
+    background: #000;
+  }
+  .video-embed-wrapper {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-embed-wrapper iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
   .post-footer {
@@ -201,13 +224,13 @@
     <a class="btn" href="index.html">← Torna alla Home</a>
   </header>
 
-  <!-- Pannello Creazione Admin (Visibile solo al tuo UID) -->
+  <!-- Pannello Creazione Mod/Admin -->
   <section id="admin-announcement-section" class="glass" style="display: none;">
-    <h2>Crea Annuncio Ufficiale (Admin)</h2>
+    <h2>Crea Annuncio / Post Ufficiale (Mod)</h2>
     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
       <input type="text" id="new-title" class="admin-input" placeholder="Titolo dell'annuncio...">
       <textarea id="new-content" class="admin-textarea" placeholder="Scrivi il contenuto dell'annuncio..."></textarea>
-      <input type="text" id="new-img" class="admin-input" placeholder="Link immagine Reddit opzionale (es. https://i.redd.it/...)">
+      <input type="text" id="new-media" class="admin-input" placeholder="Link immagine o video opzionale (YouTube, MP4, Imgur, Reddit...)">
       <button class="btn" style="align-self: flex-end;" onclick="publishAnnouncement()">Pubblica Annuncio</button>
     </div>
   </section>
@@ -253,11 +276,20 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  const ADMIN_UID = "ZP8lYMOoSFUuPVb55I0rXwiqo8a2";
+  // Lista dei moderatori autorizzati
+  const MOD_UIDS = [
+    "ZP8lYMOoSFUuPVb55I0rXwiqo8a2",
+    "O1JSA1WpzGgI36BWkKA17u3u0uH2",
+    "dpuIezQFvqNNwALmboVIaT6O10X2"
+  ];
+
+  function isMod(uid) {
+    return uid && MOD_UIDS.includes(uid);
+  }
 
   onAuthStateChanged(auth, (user) => {
     const adminSec = document.getElementById('admin-announcement-section');
-    if (user && user.uid === ADMIN_UID) {
+    if (user && isMod(user.uid)) {
       adminSec.style.display = 'block';
     } else {
       adminSec.style.display = 'none';
@@ -267,15 +299,10 @@
   window.publishAnnouncement = async function() {
     const title = document.getElementById('new-title').value.trim();
     const content = document.getElementById('new-content').value.trim();
-    const img = document.getElementById('new-img').value.trim();
+    const mediaUrl = document.getElementById('new-media').value.trim();
 
     if (!title || !content) {
       alert("Il titolo e il contenuto sono obbligatori!");
-      return;
-    }
-
-    if (img && !img.includes("redd.it") && !img.includes("reddit.com")) {
-      alert("L'immagine deve provenire da Reddit (es. i.redd.it)");
       return;
     }
 
@@ -283,13 +310,13 @@
       await addDoc(collection(db, "announcements"), {
         title,
         content,
-        redditImage: img || null,
+        mediaUrl: mediaUrl || null,
         likesCount: 0,
         createdAt: serverTimestamp()
       });
       document.getElementById('new-title').value = "";
       document.getElementById('new-content').value = "";
-      document.getElementById('new-img').value = "";
+      document.getElementById('new-media').value = "";
     } catch (e) {
       alert("Errore durante la pubblicazione dell'annuncio.");
     }
@@ -307,7 +334,7 @@
 
   window.toggleLike = async function(announcementId) {
     if (!auth.currentUser) {
-      alert("Devi effettuare l'accesso (tramite account.html o community.html) per mettere Mi piace!");
+      alert("Devi effettuare l'accesso per mettere Mi piace!");
       return;
     }
 
@@ -370,6 +397,45 @@
     }
   };
 
+  // Utility per YouTube
+  function getYouTubeId(url) {
+    const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+    const match = url.match(regExp);
+    return match ? match[1] : null;
+  }
+
+  // Generatore Elementi Media Universale
+  function buildMediaElement(url) {
+    if (!url) return "";
+    const ytId = getYouTubeId(url);
+    if (ytId) {
+      return `
+        <div class="post-media">
+          <div class="video-embed-wrapper">
+            <iframe src="https://www.youtube-nocookie.com/embed/${ytId}" title="Video Annuncio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+      `;
+    }
+
+    if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)) {
+      return `
+        <div class="post-media">
+          <video class="post-video" controls preload="metadata">
+            <source src="${escapeHtml(url)}">
+            Il tuo browser non supporta la riproduzione video.
+          </video>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="post-media">
+        <img src="${escapeHtml(url)}" class="post-image" alt="Media Annuncio" loading="lazy">
+      </div>
+    `;
+  }
+
   const q = query(collection(db, "announcements"), orderBy("createdAt", "desc"));
   onSnapshot(q, (snapshot) => {
     const container = document.getElementById('announcements-container');
@@ -384,17 +450,19 @@
       const item = docSnap.data();
       const id = docSnap.id;
       const dateStr = item.createdAt ? new Date(item.createdAt.seconds * 1000).toLocaleDateString("it-IT", { day: 'numeric', month: 'long', year: 'numeric' }) : "Inviando...";
-      const isUserAdmin = auth.currentUser && auth.currentUser.uid === ADMIN_UID;
+      const isUserMod = auth.currentUser && isMod(auth.currentUser.uid);
       const likesCount = item.likesCount || 0;
 
-      let mediaHtml = item.redditImage ? `<div class="post-media"><img src="${escapeHtml(item.redditImage)}" alt="Immagine Annuncio"></div>` : "";
+      // Supporto per il nuovo campo mediaUrl (con retrocompatibilità per il vecchio redditImage)
+      const mediaUrlToRender = item.mediaUrl || item.redditImage || "";
+      let mediaHtml = buildMediaElement(mediaUrlToRender);
 
       const card = document.createElement('div');
       card.className = 'post-card';
       card.innerHTML = `
         <div class="post-date">
           <span>📅 ${dateStr} — <span class="author-tag">Zeb89 Fanpage Official</span></span>
-          ${isUserAdmin ? `<button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="deleteAnnouncement('${id}')">Elimina</button>` : ''}
+          ${isUserMod ? `<button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75rem;" onclick="deleteAnnouncement('${id}')">Elimina</button>` : ''}
         </div>
         <div class="post-title"><strong>${escapeHtml(item.title)}</strong></div>
         <p class="post-content">${escapeHtml(item.content)}</p>
@@ -440,7 +508,7 @@
             const cId = cDoc.id;
             const canDeleteComment = auth.currentUser && (
               auth.currentUser.uid === cData.uid || 
-              auth.currentUser.uid === ADMIN_UID
+              isMod(auth.currentUser.uid)
             );
 
             const commItem = document.createElement('div');
