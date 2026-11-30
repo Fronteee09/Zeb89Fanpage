@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eventi & Creazioni - Zeb89 Fanpage</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: #dbeafe;
+    line-height: 1.6;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(80,170,255,.35), transparent 38%),
+      radial-gradient(circle at 90% 35%, rgba(40,120,220,.35), transparent 42%),
+      linear-gradient(160deg, #0a1f3d 0%, #07152b 50%, #030a16 100%);
+    background-attachment: fixed;
+  }
+  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 18px; }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(120,190,255,.22), rgba(20,50,95,.35));
+    border: 1px solid rgba(140,200,255,.45);
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(200,230,255,.5);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  header.glass {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px 24px;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-small {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid rgba(140,200,255,.7);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(90,180,255,.8);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1px solid #6cc0ff;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #5cc0ff 0%, #1f7fd8 50%, #0d56ad 51%, #2a96e8 100%);
+    box-shadow: 0 0 14px rgba(80,170,255,.6), inset 0 1px 0 rgba(255,255,255,.7);
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.1s;
+  }
+  .btn:active { filter: brightness(.9); transform: scale(0.98); }
+
+  /* Box Speciale con Sfondo Immagine */
+  .game-feature-box {
+    background: 
+      linear-gradient(180deg, rgba(5, 15, 35, 0.55) 0%, rgba(3, 10, 22, 0.88) 100%),
+      url('sfondofnafbibbiena.png') center/cover no-repeat;
+    border: 1px solid rgba(140,200,255,.55);
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.7), inset 0 1px 0 rgba(200,230,255,.4);
+    padding: 28px 24px;
+    margin-bottom: 18px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .game-feature-box h2 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,.9), 0 0 12px rgba(90,180,255,.8);
+  }
+
+  .game-feature-box p {
+    color: #e0f2fe;
+    font-size: 0.95rem;
+    margin: 0 0 20px;
+    text-shadow: 0 1px 6px rgba(0,0,0,.95);
+    max-width: 560px;
+  }
+
+  footer { text-align: center; color: #8fb4dc; font-size: .9rem; padding: 20px 0 40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="glass">
+    <div class="header-left">
+      <img class="logo-small" src="logo.png" alt="Logo Fanpage">
+      <h1>Eventi & Creazioni</h1>
+    </div>
+    <a class="btn" href="index.html">← Torna alla Home</a>
+  </header>
+
+  <!-- Box 5 Notti a Bibbiena -->
+  <div class="game-feature-box">
+    <div>
+      <h2>🎮 5 Notti a Bibbiena</h2>
+      <p>Sopravvivi fino alle 6:00 AM controllando le 9 telecamere di sicurezza e tenendo d'occhio Zep, Benigno, Piero Spusi e Piersopracciglia prima che raggiungano l'ufficio.</p>
+    </div>
+    <a class="btn" href="fnafbibbiena.html" style="align-self: flex-start;">Gioca Ora ▶</a>
+  </div>
+
+  <footer>Zeb89 Fanpage · Tutti i diritti riservati</footer>
+
+</div>
+</body>
+</html>
