@@ -110,7 +110,7 @@
   }
   .tablet-toggle-btn:active { filter: brightness(0.9); }
 
-  /* Interfaccia Tablet (9 Camere) */
+  /* Interfaccia Tablet (5 Camere) */
   .tablet-overlay {
     display: none;
     position: absolute;
@@ -144,7 +144,7 @@
     overflow: hidden;
   }
   
-  /* Quando la camera è Sala Relax (CAM 7) */
+  /* Quando la camera è Sala Relax (CAM 4) */
   .camera-view-screen.relax-room {
     background: url('salarelax.png') center/cover no-repeat;
   }
@@ -173,7 +173,6 @@
   .tv-flag-container {
     display: none;
     position: absolute;
-    /* Posizionato esattamente sopra il rettangolo nero dello schermo in salarelax.png */
     top: 28%;
     left: 42%;
     width: 16%;
@@ -193,7 +192,7 @@
     50% { transform: perspective(200px) rotateY(-35deg) scaleX(0.85); }
   }
 
-  /* Griglia delle 9 Camere */
+  /* Griglia delle 5 Camere */
   .camera-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -251,7 +250,7 @@
   <!-- Pulsante per aprire/chiudere il Tablet -->
   <button class="tablet-toggle-btn" onclick="toggleTablet()">📊 Apri/Chiudi Tablet (Camere)</button>
 
-  <!-- Sistema delle 9 Camere -->
+  <!-- Sistema delle 5 Camere -->
   <div class="tablet-overlay" id="tablet-overlay">
     <div class="tablet-header">
       <h2 style="margin:0; font-size: 1.3rem;">Monitor Sicurezza Ace Gamer</h2>
@@ -262,7 +261,7 @@
     <div class="camera-view-screen" id="cam-screen-container">
       <div class="camera-name" id="current-cam-title">CAM 1 - Studio Principale</div>
       
-      <!-- Logo che sventola dentro la TV quando sei in Sala Relax (CAM 7) -->
+      <!-- Logo che sventola dentro la TV quando sei in Sala Relax (CAM 4) -->
       <div class="tv-flag-container" id="tv-flag">
         <img src="logo.png" class="flag-img" alt="Logo TV">
       </div>
@@ -285,16 +284,13 @@
 </div>
 
 <script>
+  // Ridotto esattamente a 5 camere
   const cameras = [
     { id: 1, name: "CAM 1: Studio Principale" },
     { id: 2, name: "CAM 2: Sala Riunioni" },
     { id: 3, name: "CAM 3: Magazzino Server" },
-    { id: 4, name: "CAM 4: Corridoio Nord" },
-    { id: 5, name: "CAM 5: Stanza Retro" },
-    { id: 6, name: "CAM 6: Sala Giochi" },
-    { id: 7, name: "CAM 7: Sala Relax (TV)" }, // <-- Sala Relax
-    { id: 8, name: "CAM 8: Anticamera" },
-    { id: 9, name: "CAM 9: Corridoio Ingresso Ufficio" }
+    { id: 4, name: "CAM 4: Sala Relax (TV)" }, // Sfondo salarelax.png con logo sulla TV
+    { id: 5, name: "CAM 5: Corridoio Ingresso Ufficio" }
   ];
 
   let currentCam = 1;
@@ -338,8 +334,8 @@
     const screenContainer = document.getElementById('cam-screen-container');
     const tvFlag = document.getElementById('tv-flag');
 
-    // Se siamo sulla CAM 7 (Sala Relax), carichiamo l'immagine salarelax.png e mostriamo il logo sulla TV
-    if (currentCam === 7) {
+    // Se siamo sulla CAM 4 (Sala Relax), carichiamo salarelax.png e mostriamo il logo sulla TV
+    if (currentCam === 4) {
       screenContainer.classList.add('relax-room');
       tvFlag.style.display = 'flex';
     } else {
@@ -375,10 +371,11 @@
 
   function gameTick() {
     animatronics.forEach((a) => {
-      if (Math.random() * 100 < a.speed && a.pos < 9) {
+      // Avanzano verso la CAM 5 (ingresso ufficio)
+      if (Math.random() * 100 < a.speed && a.pos < 5) {
         a.pos++;
       }
-      if (a.pos === 9 && Math.random() < 0.3) {
+      if (a.pos === 5 && Math.random() < 0.3) {
         triggerBlurryAttack(a.name);
       }
     });
