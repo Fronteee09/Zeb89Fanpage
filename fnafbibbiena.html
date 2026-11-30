@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinque Notti a Bibbiena - Zeb89 Fanpage</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #dbeafe;
+    background: #030a16;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .game-container {
+    width: 100%;
+    max-width: 800px;
+    height: 600px;
+    background: url('ufficio.png') center/cover no-repeat, #07152b;
+    border: 2px solid rgba(120,185,255,0.4);
+    border-radius: 16px;
+    position: relative;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.8);
+    overflow: hidden;
+    transition: filter 0.5s ease;
+  }
+
+  /* Schermata Menu Principale */
+  .main-menu {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: url('fnafbibbienasfondo.png') center/cover no-repeat, #07152b;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+  .menu-title {
+    font-size: 2.5rem;
+    color: #fff;
+    text-shadow: 0 0 15px rgba(80,170,255,0.9), 0 0 30px rgba(0,0,0,0.9);
+    margin-bottom: 30px;
+    font-weight: 800;
+  }
+  .menu-btn {
+    padding: 12px 32px;
+    background: linear-gradient(180deg, #5cc0ff 0%, #1f7fd8 100%);
+    border: 2px solid #fff;
+    border-radius: 99px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(80,170,255,0.8);
+    transition: transform 0.2s, filter 0.2s;
+  }
+  .menu-btn:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+  }
+
+  /* Effetto Blurry quando ti attaccano */
+  .game-container.blurry {
+    filter: blur(12px) brightness(0.6);
+  }
+
+  /* HUD Superiore (Orologio e Notte) */
+  .game-hud {
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(90,180,255,0.8);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Pulsante Tablet Telecamere */
+  .tablet-toggle-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 24px;
+    background: linear-gradient(180deg, #5cc0ff 0%, #1f7fd8 100%);
+    border: 1px solid #fff;
+    border-radius: 99px;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(80,170,255,0.7);
+    z-index: 20;
+  }
+  .tablet-toggle-btn:active { filter: brightness(0.9); }
+
+  /* Interfaccia Tablet (9 Camere) */
+  .tablet-overlay {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(3, 10, 22, 0.95);
+    z-index: 15;
+    padding: 20px;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tablet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(120,185,255,0.3);
+    padding-bottom: 10px;
+  }
+
+  /* Schermo della Telecamera */
+  .camera-view-screen {
+    flex-grow: 1;
+    margin: 15px 0;
+    background: rgba(5,20,45,0.9);
+    border: 1px solid rgba(120,185,255,0.4);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Quando la camera è Sala Relax (CAM 7) */
+  .camera-view-screen.relax-room {
+    background: url('salarelax.png') center/cover no-repeat;
+  }
+
+  .camera-name {
+    position: absolute;
+    top: 15px; left: 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #5cc0ff;
+    z-index: 5;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+
+  .animatronic-presence {
+    position: absolute;
+    bottom: 20px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ff6b6b;
+    text-shadow: 0 0 10px rgba(255,107,107,0.8);
+    z-index: 5;
+  }
+
+  /* Logo che sventola dentro lo schermo nero della TV in salarelax.png */
+  .tv-flag-container {
+    display: none;
+    position: absolute;
+    /* Posizionato esattamente sopra il rettangolo nero dello schermo in salarelax.png */
+    top: 28%;
+    left: 42%;
+    width: 16%;
+    height: 32%;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+  }
+  .flag-img {
+    width: 100%;
+    height: auto;
+    animation: waveFlag 3s ease-in-out infinite;
+    transform-origin: left center;
+  }
+  @keyframes waveFlag {
+    0%, 100% { transform: perspective(200px) rotateY(0deg); }
+    50% { transform: perspective(200px) rotateY(-35deg) scaleX(0.85); }
+  }
+
+  /* Griglia delle 9 Camere */
+  .camera-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cam-btn {
+    background: rgba(20,50,95,0.7);
+    border: 1px solid rgba(120,185,255,0.4);
+    color: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .cam-btn:hover, .cam-btn.active {
+    background: #5cc0ff;
+    color: #030a16;
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(80,170,255,0.8);
+  }
+
+  /* Schermata di Fine Partita */
+  .end-screen {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.95);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+  .end-title { font-size: 2.5rem; color: #ff6b6b; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="game-container" id="game-window">
+  
+  <!-- MENU PRINCIPALE -->
+  <div class="main-menu" id="main-menu">
+    <h1 class="menu-title">CINQUE NOTTI A BIBBIENA</h1>
+    <button class="menu-btn" onclick="startNewGame()">Nuova Partita</button>
+  </div>
+
+  <!-- HUD: Ora e Notte -->
+  <div class="game-hud">
+    <span id="clock-display">12:00 AM</span>
+    <span>Notte 1</span>
+  </div>
+
+  <!-- Pulsante per aprire/chiudere il Tablet -->
+  <button class="tablet-toggle-btn" onclick="toggleTablet()">📊 Apri/Chiudi Tablet (Camere)</button>
+
+  <!-- Sistema delle 9 Camere -->
+  <div class="tablet-overlay" id="tablet-overlay">
+    <div class="tablet-header">
+      <h2 style="margin:0; font-size: 1.3rem;">Monitor Sicurezza Ace Gamer</h2>
+      <button class="tablet-toggle-btn" style="position:static; transform:none; padding:6px 14px;" onclick="toggleTablet()">Chiudi</button>
+    </div>
+
+    <!-- Schermo principale delle camere -->
+    <div class="camera-view-screen" id="cam-screen-container">
+      <div class="camera-name" id="current-cam-title">CAM 1 - Studio Principale</div>
+      
+      <!-- Logo che sventola dentro la TV quando sei in Sala Relax (CAM 7) -->
+      <div class="tv-flag-container" id="tv-flag">
+        <img src="logo.png" class="flag-img" alt="Logo TV">
+      </div>
+
+      <div id="cam-feed-content" style="text-align: center; z-index: 3;">
+        <div class="animatronic-presence" id="animatronic-indicator"></div>
+      </div>
+    </div>
+
+    <div class="camera-grid" id="cam-grid"></div>
+  </div>
+
+  <!-- Schermata di Fine Partita -->
+  <div class="end-screen" id="end-screen">
+    <h1 class="end-title" id="end-title-text">GAME OVER</h1>
+    <p id="end-desc-text" style="color: #bcd9f7; margin-bottom: 20px;"></p>
+    <button class="tablet-toggle-btn" style="position:static; transform:none;" onclick="location.reload()">Torna al Menu</button>
+  </div>
+
+</div>
+
+<script>
+  const cameras = [
+    { id: 1, name: "CAM 1: Studio Principale" },
+    { id: 2, name: "CAM 2: Sala Riunioni" },
+    { id: 3, name: "CAM 3: Magazzino Server" },
+    { id: 4, name: "CAM 4: Corridoio Nord" },
+    { id: 5, name: "CAM 5: Stanza Retro" },
+    { id: 6, name: "CAM 6: Sala Giochi" },
+    { id: 7, name: "CAM 7: Sala Relax (TV)" }, // <-- Sala Relax
+    { id: 8, name: "CAM 8: Anticamera" },
+    { id: 9, name: "CAM 9: Corridoio Ingresso Ufficio" }
+  ];
+
+  let currentCam = 1;
+  let isTabletOpen = false;
+  let gameHour = 0;
+  let gameTimer = null;
+  let clockInterval = null;
+  let gameStarted = false;
+
+  const animatronics = [
+    { name: "Zep", pos: 1, speed: 5 },
+    { name: "Benigno", pos: 1, speed: 7 },
+    { name: "Piero Spusi", pos: 1, speed: 9 },
+    { name: "Piersopracciglia", pos: 1, speed: 11 }
+  ];
+
+  function initCameraGrid() {
+    const grid = document.getElementById('cam-grid');
+    grid.innerHTML = "";
+    cameras.forEach(cam => {
+      const btn = document.createElement('button');
+      btn.className = `cam-btn ${cam.id === currentCam ? 'active' : ''}`;
+      btn.textContent = cam.name.split(':')[0];
+      btn.onclick = () => switchCamera(cam.id);
+      grid.appendChild(btn);
+    });
+    updateCameraFeed();
+  }
+
+  function switchCamera(id) {
+    currentCam = id;
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    updateCameraFeed();
+  }
+
+  function updateCameraFeed() {
+    const camObj = cameras.find(c => c.id === currentCam);
+    document.getElementById('current-cam-title').textContent = camObj.name;
+    
+    const screenContainer = document.getElementById('cam-screen-container');
+    const tvFlag = document.getElementById('tv-flag');
+
+    // Se siamo sulla CAM 7 (Sala Relax), carichiamo l'immagine salarelax.png e mostriamo il logo sulla TV
+    if (currentCam === 7) {
+      screenContainer.classList.add('relax-room');
+      tvFlag.style.display = 'flex';
+    } else {
+      screenContainer.classList.remove('relax-room');
+      tvFlag.style.display = 'none';
+    }
+
+    const presentInCam = animatronics.filter(a => a.pos === currentCam);
+    const indicator = document.getElementById('animatronic-indicator');
+    
+    if (presentInCam.length > 0) {
+      indicator.textContent = "⚠️ RILEVATO: " + presentInCam.map(a => a.name).join(", ");
+    } else {
+      indicator.textContent = "";
+    }
+  }
+
+  function toggleTablet() {
+    if (!gameStarted) return;
+    isTabletOpen = !isTabletOpen;
+    const overlay = document.getElementById('tablet-overlay');
+    overlay.style.display = isTabletOpen ? 'flex' : 'none';
+  }
+
+  function startNewGame() {
+    document.getElementById('main-menu').style.display = 'none';
+    gameStarted = true;
+    initCameraGrid();
+    
+    clockInterval = setInterval(clockTick, 10000);
+    gameTimer = setInterval(gameTick, 3000);
+  }
+
+  function gameTick() {
+    animatronics.forEach((a) => {
+      if (Math.random() * 100 < a.speed && a.pos < 9) {
+        a.pos++;
+      }
+      if (a.pos === 9 && Math.random() < 0.3) {
+        triggerBlurryAttack(a.name);
+      }
+    });
+
+    if (isTabletOpen) {
+      updateCameraFeed();
+    }
+  }
+
+  function triggerBlurryAttack(name) {
+    clearInterval(gameTimer);
+    clearInterval(clockInterval);
+    const windowEl = document.getElementById('game-window');
+    windowEl.classList.add('blurry');
+    
+    setTimeout(() => {
+      windowEl.classList.remove('blurry');
+      endGame(false, `${name} ti ha raggiunto nell'ufficio! Jumpscare.`);
+    }, 1500);
+  }
+
+  function clockTick() {
+    gameHour++;
+    let timeStr = gameHour === 6 ? "6:00 AM" : (gameHour + ":00 AM");
+    if (gameHour > 6) timeStr = "6:00 AM";
+    
+    document.getElementById('clock-display').textContent = timeStr;
+
+    if (gameHour >= 6) {
+      clearInterval(gameTimer);
+      clearInterval(clockInterval);
+      endGame(true, "Hai sopravvissuto a tutte e 5 le notti a Bibbiena!");
+    }
+  }
+
+  function endGame(won, msg) {
+    const screen = document.getElementById('end-screen');
+    const title = document.getElementById('end-title-text');
+    const desc = document.getElementById('end-desc-text');
+
+    if (won) {
+      title.textContent = "SEI SOPRAVVISSUTO!";
+      title.style.color = "#51cf66";
+    } else {
+      title.textContent = "GAME OVER";
+      title.style.color = "#ff6b6b";
+    }
+    desc.textContent = msg;
+    screen.style.display = 'flex';
+  }
+</script>
+
+</body>
+</html>
